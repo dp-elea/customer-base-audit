@@ -1,0 +1,75 @@
+# Customer-Base Audit Configuration
+# ==================================
+# This file controls all parameters for the audit pipeline.
+# Copy this file and adjust values for your dataset.
+
+database:
+  engine: duckdb                      # duckdb | snowflake | bigquery
+  path: data/retail.duckdb            # DuckDB only: path to database file
+
+  # Snowflake (uncomment to use):
+  # engine: snowflake
+  # account: myorg-myaccount
+  # user: ${SNOWFLAKE_USER}           # Environment variable substitution
+  # password: ${SNOWFLAKE_PASSWORD}
+  # warehouse: COMPUTE_WH
+  # database: ANALYTICS
+  # schema: PUBLIC
+
+  # BigQuery (uncomment to use):
+  # engine: bigquery
+  # project: my-gcp-project
+  # dataset: analytics
+  # credentials_path: ~/.config/gcloud/application_default_credentials.json
+
+# Column mapping — map your table's column names to what the pipeline expects.
+# Only transactions_table, customer_id_col, transaction_date_col, and
+# revenue_col are required. Everything else is optional.
+schema:
+  transactions_table: transactions
+  customer_id_col: customer_id
+  transaction_date_col: transaction_date
+  transaction_id_col: transaction_id   # Set to null if not available
+  revenue_col: revenue
+  margin_col: margin                   # Set to null to use revenue as proxy
+  quantity_col: quantity               # Set to null to default to 1
+  category_col: category              # Set to null to skip product dimension
+  sku_col: sku                        # Set to null if not available
+
+# Time boundaries and granularity
+time:
+  analysis_start: "2019-01-01"
+  analysis_end: "2024-12-31"
+
+  # How to bucket time periods for Lens 2 (period-over-period comparison)
+  # and for customer_period_summary.
+  period_grain: quarter                # quarter | month | year
+
+  # How to define acquisition cohorts.
+  cohort_grain: quarter                # quarter | month | year
+
+  # The two periods to compare in Lens 2 (multiplicative decomposition).
+  # Must match period_grain format.
+  current_period: "2024-Q4"
+  prior_period: "2024-Q3"
+
+# Active customer definition for non-contractual settings.
+active_customer:
+  # A customer is "currently active" if their last purchase is within this
+  # many days of analysis_end.
+  recency_window_days: 365
+
+  # Alternative: define in terms of periods (uncomment to use instead).
+  # recency_window_periods: 4
+
+# Output configuration
+output:
+  dir: output                          # Where markdown + charts are written
+  chart_format: png                    # png | svg
+  chart_dpi: 150                       # Resolution for PNG charts
+  chart_style: seaborn-v0_8-whitegrid  # Matplotlib style name
+
+# Data generator settings (only used by data_generator.py)
+data_generator:
+  num_customers: 50000
+  seed: 42
